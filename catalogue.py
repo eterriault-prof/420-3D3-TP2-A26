@@ -1,6 +1,8 @@
 import json
 from models.produit_numerique import ProduitNumerique
 from models.bundle import Bundle
+from strategies.strategie_tri import StrategieTri
+from strategies.strategie_affichage import StrategieAffichage
 
 
 class Catalogue:
@@ -47,5 +49,10 @@ class Catalogue:
     def obtenir(self, id: int):
         return self._produits.get(id)
 
-    def afficher_produits(self, tri: str, affichage: str) -> list[dict]:
+    def afficher_produits(self, strategie_tri: StrategieTri, strategie_affichage: StrategieAffichage) -> list[dict]:
         produits = self.tous()
+
+        produits_tries = strategie_tri.trier(produits)
+        resultat = strategie_affichage.afficher(produits_tries)
+
+        return resultat

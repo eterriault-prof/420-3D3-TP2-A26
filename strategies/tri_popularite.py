@@ -1,4 +1,4 @@
-from strategie_tri import StrategieTri
+from strategies.strategie_tri import StrategieTri
 
 class TriPopularite(StrategieTri):
 

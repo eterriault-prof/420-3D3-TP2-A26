@@ -1,4 +1,4 @@
-from strategies.stategie_affichage import StrategieAffichage
+from strategies.strategie_affichage import StrategieAffichage
 
 class AffichageCompact(StrategieAffichage):
 
