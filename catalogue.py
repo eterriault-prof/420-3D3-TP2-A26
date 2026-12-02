@@ -1,11 +1,13 @@
 import json
-from models import ProduitNumerique, Bundle
+from modeles import Composant, ProduitNumerique, Bundle
+from strategies.tri import StrategieTri
+from strategies.affichage import StrategieAffichage
 
 
 class Catalogue:
 
     def __init__(self, chemin_json: str):
-        self._produits: dict[int, ProduitNumerique | Bundle] = {}
+        self._produits: dict[int, Composant] = {}
         self._charger(chemin_json)
 
     def _charger(self, chemin: str) -> None:
@@ -13,25 +15,17 @@ class Catalogue:
             donnees = json.load(f)
 
         for d in donnees:
+            commun = {
+                "id": d["id"],
+                "nom": d["nom"],
+                "description": d["description"],
+                "nb_ventes": d["nb_ventes"],
+                "image_url": d["image_url"],
+            }
             if d["type"] == "produit":
-                produit = ProduitNumerique(
-                    id=d["id"],
-                    nom=d["nom"],
-                    description=d["description"],
-                    prix=d["prix"],
-                    nb_ventes=d["nb_ventes"],
-                    image_url=d["image_url"]
-                )
+                produit = ProduitNumerique(prix=d["prix"], **commun)
             else:
-                produit = Bundle(
-                    id=d["id"],
-                    nom=d["nom"],
-                    description=d["description"],
-                    prix=d["prix"],
-                    nb_ventes=d["nb_ventes"],
-                    image_url=d["image_url"],
-                    rabais=d.get("rabais", 0.0)
-                )
+                produit = Bundle(rabais=d.get("rabais", 0.0), **commun)
             self._produits[produit.id] = produit
 
         for d in donnees:
@@ -40,46 +34,13 @@ class Catalogue:
                 for enfant_id in d.get("enfants", []):
                     bundle.ajouter(self._produits[enfant_id])
 
-    def tous(self) -> list:
+    def tous(self) -> list[Composant]:
         return list(self._produits.values())
 
-    def obtenir(self, id: int):
+    def obtenir(self, id: int) -> Composant | None:
         return self._produits.get(id)
 
-    def afficher_produits(self, tri: str, affichage: str) -> list[dict]:
-        produits = self.tous()
-
-        # Tri
-        if tri == "prix":
-            produits = sorted(produits, key=lambda p: p.prix_total())
-        elif tri == "popularite":
-            produits = sorted(produits, key=lambda p: p.nb_ventes, reverse=True)
-        elif tri == "nom":
-            produits = sorted(produits, key=lambda p: p.nom.lower())
-
-        # Affichage
-        resultat = []
-        for p in produits:
-            if affichage == "compact":
-                resultat.append({
-                    "id": p.id,
-                    "nom": p.nom,
-                    "prix_total": p.prix_total(),
-                    "image_url": p.image_url,
-                    "est_bundle": p.est_bundle(),
-                })
-            elif affichage == "detaille":
-                donnees = {
-                    "id": p.id,
-                    "nom": p.nom,
-                    "prix_total": p.prix_total(),
-                    "image_url": p.image_url,
-                    "description": p.description,
-                    "nb_ventes": p.nb_ventes,
-                    "est_bundle": p.est_bundle(),
-                }
-                if p.est_bundle():
-                    donnees["nb_items"] = p.nb_items()
-                resultat.append(donnees)
-
-        return resultat
+    def afficher_produits(self, tri: StrategieTri,
+                          affichage: StrategieAffichage) -> list[dict]:
+        produits = tri.trier(self.tous())
+        return [affichage.formater(produit) for produit in produits]

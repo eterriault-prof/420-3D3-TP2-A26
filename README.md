@@ -23,12 +23,20 @@ Le site est ensuite accessible à l'adresse : [http://localhost:5000](http://loc
 ## Structure du projet
 
 ```
-app.py              ← application Flask (ne pas modifier)
-catalogue.py        ← logique du catalogue
-models.py           ← modèles de données
-templates/          ← gabarits HTML (ne pas modifier)
-static/             ← feuilles de style (ne pas modifier)
-data/catalogue.json ← données du catalogue (ne pas modifier)
+app.py                      ← application Flask (seule la section balisée est modifiée)
+catalogue.py                ← charge les produits et délègue aux stratégies
+modeles/                    ← patron Composite
+    composant.py            ← Composant (abstraite)
+    feuille.py              ← Feuille (abstraite)
+    composite.py            ← Composite (abstraite)
+    produit_numerique.py    ← ProduitNumerique (jeu ou DLC)
+    bundle.py               ← Bundle (regroupement avec rabais)
+strategies/                 ← patron Stratégie
+    tri/                    ← StrategieTri, TriParNom, TriParPrix, TriParPopularite
+    affichage/              ← StrategieAffichage, AffichageCompact, AffichageDetaille
+templates/                  ← gabarits HTML (ne pas modifier)
+static/                     ← feuilles de style (ne pas modifier)
+data/catalogue.json         ← données du catalogue (ne pas modifier)
 ```
 
 ## Consignes

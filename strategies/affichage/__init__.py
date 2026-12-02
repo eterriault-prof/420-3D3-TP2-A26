@@ -1,0 +1,3 @@
+from strategies.affichage.strategie_affichage import StrategieAffichage
+from strategies.affichage.affichage_compact import AffichageCompact
+from strategies.affichage.affichage_detaille import AffichageDetaille
