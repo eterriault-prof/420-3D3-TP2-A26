@@ -1,11 +1,13 @@
 import json
-from models import ProduitNumerique, Bundle
+from models.PatronComposite.composant import Composant
+from models.PatronComposite.produit_numerique import ProduitNumerique
+from models.PatronComposite.bundle import Bundle
 
 
 class Catalogue:
 
     def __init__(self, chemin_json: str):
-        self._produits: dict[int, ProduitNumerique | Bundle] = {}
+        self._produits: dict[int, Composant] = {}
         self._charger(chemin_json)
 
     def _charger(self, chemin: str) -> None:
@@ -40,10 +42,10 @@ class Catalogue:
                 for enfant_id in d.get("enfants", []):
                     bundle.ajouter(self._produits[enfant_id])
 
-    def tous(self) -> list:
+    def tous(self) -> list[Composant]:
         return list(self._produits.values())
 
-    def obtenir(self, id: int):
+    def obtenir(self, id: int) -> Composant | None:
         return self._produits.get(id)
 
     def afficher_produits(self, tri: str, affichage: str) -> list[dict]:
